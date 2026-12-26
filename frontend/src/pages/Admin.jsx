@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, API_URL } from "../api";
+import { api, BASE_URL } from "../api";
 
 export default function Admin() {
   const [urls, setUrls] = useState([]);
@@ -31,7 +31,7 @@ export default function Admin() {
             <tr key={u._id} className="border-t">
               <td className="p-2">
                 <a
-                  href={`${API_URL}/${u.shortId}`}
+                  href={`${BASE_URL}/${u.shortId}`}
                   target="_blank"
                   rel="noreferrer"
                   className="text-blue-600 hover:underline"

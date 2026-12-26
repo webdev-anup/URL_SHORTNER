@@ -1,4 +1,5 @@
 require("dotenv").config();
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -27,15 +28,24 @@ app.use("/url", restrictTo(["NORMAL", "ADMIN"]), urlRoute);
 app.use("/user", userRoute);
 app.use("/api", apiRoute);
 
-app.get("/:shortId", async (req, res) => {
-  const shortId = req.params.shortId;
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "../frontend/dist")));
+}
+
+app.get("/:shortId", async (req, res, next) => {
   const entry = await URL.findOneAndUpdate(
-    { shortId },
+    { shortId: req.params.shortId },
     { $push: { visitHistory: { timestamp: Date.now() } } },
   );
-  if (!entry) return res.status(404).json({ error: "Short URL not found" });
+  if (!entry) return next();
   res.redirect(entry.redirectURL);
 });
+
+if (process.env.NODE_ENV === "production") {
+  app.use((req, res) =>
+    res.sendFile(path.join(__dirname, "../frontend/dist/index.html")),
+  );
+}
 
 app.listen(PORT, () => {
   console.log(`Server is listening on port ${PORT}`);

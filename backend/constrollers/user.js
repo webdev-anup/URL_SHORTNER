@@ -2,7 +2,11 @@ const bcrypt = require("bcryptjs");
 const User = require("../models/user");
 const { setUser } = require("../service/auth");
 
-const cookieOptions = { httpOnly: true, sameSite: "lax" };
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+};
 
 function safeUser(user) {
   return { _id: user._id, name: user.name, email: user.email, role: user.role };
@@ -28,6 +32,9 @@ async function handleUserSignup(req, res) {
 
 async function handleUserLogin(req, res) {
   const { email, password } = req.body;
+  if (!email || !password)
+    return res.status(400).json({ error: "Email and password are required" });
+
   const user = await User.findOne({ email });
   if (!user) return res.status(401).json({ error: "Invalid email or password" });
 

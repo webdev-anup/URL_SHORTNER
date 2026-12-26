@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, API_URL } from "../api";
+import { api, BASE_URL } from "../api";
 
 export default function Home() {
   const [url, setUrl] = useState("");
@@ -29,7 +29,7 @@ export default function Home() {
     }
   };
 
-  const shortLink = (id) => `${API_URL}/${id}`;
+  const shortLink = (id) => `${BASE_URL}/${id}`;
 
   return (
     <div>

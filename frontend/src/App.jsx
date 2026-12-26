@@ -30,6 +30,7 @@ export default function App() {
           />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="*" element={<p>Page not found</p>} />
         </Routes>
       </main>
     </div>

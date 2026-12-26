@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8001";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8001";
+const BASE_URL = API_URL || window.location.origin;
 
 export async function api(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
@@ -13,4 +14,4 @@ export async function api(path, options = {}) {
   return data;
 }
 
-export { API_URL };
+export { API_URL, BASE_URL };
