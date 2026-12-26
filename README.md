@@ -1,305 +1,132 @@
-# 🔗 ShortURL - URL Shortener
+# Short URL - Full-Stack URL Shortener
 
-A full-stack URL Shortener application built using **React.js, Node.js, Express.js, and MongoDB**.
+A full-stack URL shortener with user authentication, role-based access (NORMAL / ADMIN), click analytics and an admin dashboard.
 
-ShortURL allows users to convert long URLs into short, shareable links, manage their shortened URLs, and track link visits through an analytics system.
+**Live Demo:** https://url-shortner-bhcs.onrender.com
 
-The application also includes JWT-based authentication, cookie management, role-based authorization, and a dedicated Admin Dashboard.
+> Hosted on Render's free plan, so the first load after some idle time can take 30-50 seconds.
 
-## ✨ Features
+## Features
 
-### 🔗 URL Management
+- Sign up / log in with JWT stored in an httpOnly cookie
+- Passwords hashed with bcrypt
+- Generate short links for any URL (https:// is added automatically if missing)
+- Short links redirect to the original URL and count every click
+- "Your URLs" table with click counts for each user
+- Role-based access: NORMAL and ADMIN
+- Admin page to view all URLs from all users
+- Protected routes on the React frontend
 
-- Generate unique short URLs from long URLs.
-- Automatically handle URLs with or without HTTP/HTTPS.
-- Redirect users to the original website using short links.
-- Copy generated short URLs with one click.
-- View all previously generated URLs.
+## Tech Stack
 
-### 🔐 Authentication & Authorization
+**Frontend:** React (Vite), Tailwind CSS, React Router
 
-- User registration and login.
-- JWT-based authentication.
-- HTTP-only cookie-based token management.
-- Password hashing using bcryptjs.
-- Protected routes for authenticated users.
-- Role-based access control (NORMAL and ADMIN).
-- Logout functionality.
+**Backend:** Node.js, Express, Mongoose, JWT, bcryptjs, cookie-parser, shortid
 
-### 📊 URL Analytics
+**Database:** MongoDB (local for development, MongoDB Atlas in production)
 
-- Track the number of clicks on shortened URLs.
-- Store visit timestamps in MongoDB.
-- View click counts for individual links.
-- Retrieve URL analytics through API endpoints.
+**Deployment:** Render (single web service: Express serves the React build)
 
-### 👤 User Dashboard
+## Project Structure
 
-- Generate and manage personal short URLs.
-- View previously created links.
-- Copy and open shortened URLs.
-- See the number of visits for each link.
-
-### 🛡️ Admin Dashboard
-
-- Dedicated Admin Dashboard.
-- View all users' shortened URLs.
-- View original URLs and shortened links.
-- Monitor total clicks.
-- View information about the users who created links.
-
-## 🛠️ Tech Stack
-
-| Technology    | Purpose                             |
-| ------------- | ----------------------------------- |
-| React.js      | Frontend UI                         |
-| React Router  | Client-side routing                 |
-| Tailwind CSS  | Styling                             |
-| Node.js       | Backend runtime                     |
-| Express.js    | REST API                            |
-| MongoDB       | Database                            |
-| Mongoose      | MongoDB object modeling             |
-| JWT           | Authentication                      |
-| bcryptjs      | Password hashing                    |
-| Cookie-parser | Cookie management                   |
-| ShortID       | Unique short ID generation          |
-| Vite          | Frontend development and build tool |
-
-## 📁 Project Structure
-
-```text
-SHORT-URL/
-│
+```
+URL-SHORTNER/
 ├── backend/
-│   ├── constrollers/
-│   │   ├── url.js
-│   │   └── user.js
-│   │
-│   ├── middlewares/
-│   │   └── auth.js
-│   │
-│   ├── models/
-│   │   ├── url.js
-│   │   └── user.js
-│   │
-│   ├── routes/
-│   │   ├── api.js
-│   │   ├── url.js
-│   │   └── user.js
-│   │
-│   ├── service/
-│   │   └── auth.js
-│   │
-│   ├── view/
-│   ├── connect.js
-│   ├── index.js
-│   ├── package.json
-│   └── .env
-│
+│   ├── constrollers/     # user and url controllers
+│   ├── middlewares/      # auth (checkForAuthentication, restrictTo)
+│   ├── models/           # user and url schemas
+│   ├── routes/           # user, url and api routes
+│   ├── service/          # JWT helpers
+│   ├── connect.js        # MongoDB connection
+│   ├── index.js          # entry point
+│   └── .env.example
 ├── frontend/
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── Navbar.jsx
-│   │   │   └── ProtectedRoute.jsx
-│   │   │
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Home.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Signup.jsx
-│   │   │   └── Admin.jsx
-│   │   │
+│   │   ├── components/   # Navbar, ProtectedRoute
+│   │   ├── context/      # AuthContext
+│   │   ├── pages/        # Home, Login, Signup, Admin
 │   │   ├── api.js
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
-│   │
-│   ├── package.json
-│   └── vite.config.js
-│
+│   │   └── App.jsx
+│   └── .env.production
 └── README.md
 ```
 
-## ⚙️ Installation & Setup
+## API Overview
 
-Follow these steps to run the project locally.
+| Method | Route | Access | Description |
+| ------ | ----- | ------ | ----------- |
+| POST | `/user` | Public | Sign up |
+| POST | `/user/login` | Public | Log in |
+| POST | `/user/logout` | Logged in | Log out |
+| GET | `/api/me` | Logged in | Current user |
+| GET | `/api/urls` | Logged in | Current user's URLs |
+| GET | `/api/admin/urls` | ADMIN | All URLs with owner details |
+| POST | `/url` | Logged in | Create a short URL |
+| GET | `/url/analytics/:shortId` | Logged in | Click analytics for a short URL |
+| GET | `/:shortId` | Public | Redirect to the original URL |
 
-### 1. Clone the Repository
+## Run Locally
+
+**Prerequisites:** Node.js and MongoDB (local or Atlas).
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/webdev-anup/URL-SHORTNER.git
+cd URL-SHORTNER
 ```
 
-### 2. Navigate to the Project
-
-```bash
-cd SHORT-URL
-```
-
-### 3. Backend Setup
-
-Open a terminal and navigate to the backend folder:
+**Backend**
 
 ```bash
 cd backend
-```
-
-Install backend dependencies:
-
-```bash
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create `backend/.env` (see `.env.example`):
 
-```env
+```
 PORT=8001
 MONGO_URL=mongodb://localhost:27017/short-url
 JWT_SECRET=your_long_random_secret
 ```
 
-Make sure MongoDB Server is running on your system.
-
-Start the backend server:
-
-```bash
-npm start
-```
-
-Backend will run at:
-
-```text
-http://localhost:8001
-```
-
-### 4. Frontend Setup
-
-Open another terminal from the project root:
-
-```bash
-cd frontend
-```
-
-Install frontend dependencies:
-
-```bash
-npm install
-```
-
-Create a `.env` file inside the frontend folder:
-
-```env
-VITE_API_URL=http://localhost:8001
-```
-
-Start the frontend development server:
-
 ```bash
 npm run dev
 ```
 
-Frontend will run at:
+**Frontend** (in a new terminal)
 
-```text
-http://localhost:5173
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-## 🔌 API Endpoints
+Open http://localhost:5173
 
-### User Authentication
+## Make a User ADMIN
 
-| Method | Endpoint       | Description            |
-| ------ | -------------- | ---------------------- |
-| POST   | `/user`        | Register a new user    |
-| POST   | `/user/login`  | Login user             |
-| POST   | `/user/logout` | Logout user            |
-| GET    | `/api/me`      | Get authenticated user |
+Sign up normally, then update the role in MongoDB (mongosh, Compass or Atlas Data Explorer):
 
-### URL Management
+```js
+db.users.updateOne({ email: "your@email.com" }, { $set: { role: "ADMIN" } })
+```
 
-| Method | Endpoint                  | Description               |
-| ------ | ------------------------- | ------------------------- |
-| POST   | `/url`                    | Generate a short URL      |
-| GET    | `/api/urls`               | Get logged-in user's URLs |
-| GET    | `/url/analytics/:shortId` | Get URL click analytics   |
-| GET    | `/:shortId`               | Redirect to original URL  |
+Log out and log in again so the new role is picked up.
 
-### Admin
+## Deployment (Render + MongoDB Atlas)
 
-| Method | Endpoint          | Description              |
-| ------ | ----------------- | ------------------------ |
-| GET    | `/api/admin/urls` | Retrieve all users' URLs |
+1. Create a free MongoDB Atlas cluster and a database user. In Network Access, allow `0.0.0.0/0`.
+2. Create a Render Web Service from this repo.
+   - Build Command: `npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend`
+   - Start Command: `npm start --prefix backend`
+3. Add environment variables: `MONGO_URL`, `JWT_SECRET`, `NODE_ENV=production`.
 
-**Note:** URL management endpoints require authentication. Admin endpoints require the ADMIN role.
+In production, Express serves `frontend/dist`, so the frontend and API share one origin and cookies work without extra CORS setup.
 
-## 🔄 How It Works
+## Screenshots
 
-1. A user registers with their name, email, and password.
-2. The password is hashed using bcryptjs before storing it in MongoDB.
-3. After successful login, the backend generates a JWT token.
-4. The JWT token is stored in an HTTP-only browser cookie.
-5. Authenticated users can access their dashboard.
-6. Users enter a long URL to generate a unique short ID.
-7. The original URL, short ID, and user information are stored in MongoDB.
-8. When someone visits the shortened URL, the application records the visit timestamp and redirects them to the original website.
-9. Users can view their URL statistics, while Admin users can access the global URL dashboard.
+_Add screenshots here (home page, admin page)._
 
-## 🗄️ Database Models
+## Author
 
-### User Model
-
-Stores user information:
-
-- Name
-- Email
-- Hashed password
-- User role (NORMAL / ADMIN)
-- Created and updated timestamps
-
-### URL Model
-
-Stores shortened URL information:
-
-- Short ID
-- Original redirect URL
-- Visit history
-- User reference (createdBy)
-- Created and updated timestamps
-
-## 🔒 Security
-
-- Password hashing with bcryptjs.
-- JWT-based authentication.
-- HTTP-only authentication cookies.
-- Protected API routes.
-- Role-based authorization.
-- User-specific URL access.
-
-**Important:** Keep environment variables and API secrets private. Never commit `.env` files to GitHub.
-
-## 🚀 Future Improvements
-
-- AI-powered URL analytics assistant.
-- AI-based URL categorization.
-- Link safety and suspicious URL detection.
-- Advanced analytics dashboard.
-- QR code generation.
-- Custom short URL support.
-- URL expiration functionality.
-
-## 👨‍💻 Author
-
-**Anup Patwa**
-
-BSc Information Technology Student | Aspiring Full Stack Developer
-
-- GitHub: [@webdev-anup](https://github.com/webdev-anup)
-- LinkedIn: [LinkedIn profile](https://www.linkedin.com/in/anup-patwa-8b91b8372/)
-
----
-
-⭐ If you find this project useful, consider giving it a star!
-
-**Built with ❤️ using React.js, Node.js, Express.js, and MongoDB.**
+**Anup Patwa** - [GitHub](https://github.com/webdev-anup)
