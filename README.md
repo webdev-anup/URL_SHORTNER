@@ -124,7 +124,7 @@ Log out and log in again so the new role is picked up.
 In production, Express serves `frontend/dist`, so the frontend and API share one origin and cookies work without extra CORS setup.
 
 ## Screenshots
-![Uploading Screenshot 2026-12-27 015556.png…]()
+
 <img width="1917" height="1027" alt="Screenshot 2026-12-27 015556" src="https://github.com/user-attachments/assets/c86c9ae0-f63a-4171-8e12-cc9c6bcd9423" />
 
 
